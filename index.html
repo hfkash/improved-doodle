@@ -1,0 +1,1153 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My ToDo List</title>
+
+<style>
+/* ===== 基本設定 ===== */
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    padding: 25px 15px;
+    min-height: 100vh;
+    font-family: "Helvetica Neue", Arial, sans-serif;
+    color: #594638;
+
+    /* 背景のグラデーション */
+    background:
+        radial-gradient(
+            circle at 10% 15%,
+            rgba(255, 255, 255, 0.8),
+            transparent 30%
+        ),
+        radial-gradient(
+            circle at 90% 85%,
+            rgba(215, 181, 143, 0.35),
+            transparent 35%
+        ),
+        linear-gradient(
+            135deg,
+            #FFF8EC 0%,
+            #F2E6D5 45%,
+            #E8D3BA 100%
+        );
+
+    background-attachment: fixed;
+}
+
+/* ===== メインカード ===== */
+.container {
+    max-width: 520px;
+    margin: 20px auto;
+    padding: 28px;
+
+    background: rgba(255, 255, 255, 0.78);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+
+    border: 1px solid rgba(255, 255, 255, 0.8);
+    border-radius: 24px;
+
+    box-shadow:
+        0 12px 35px rgba(111, 78, 55, 0.12),
+        0 3px 8px rgba(111, 78, 55, 0.06);
+}
+
+/* ===== タイトル ===== */
+h1 {
+    text-align: center;
+    color: #70513B;
+    font-size: 28px;
+    letter-spacing: 2px;
+    margin-bottom: 8px;
+}
+
+.subtitle {
+    text-align: center;
+    color: #9A8068;
+    font-size: 13px;
+    margin-bottom: 25px;
+}
+
+/* ===== 日付と時刻 ===== */
+.clock-area {
+    text-align: center;
+    background: rgba(246, 235, 219, 0.8);
+    border-radius: 15px;
+    padding: 15px;
+    margin-bottom: 25px;
+}
+
+#todayDate {
+    font-size: 15px;
+    color: #80664F;
+    margin-bottom: 5px;
+}
+
+#currentTime {
+    font-size: 25px;
+    font-weight: bold;
+    color: #70513B;
+    letter-spacing: 2px;
+}
+
+/* ===== 新しいタスク追加エリア ===== */
+.add-area {
+    background: rgba(255, 250, 241, 0.9);
+    border: 1px solid #EAD9C5;
+    border-radius: 18px;
+    padding: 20px;
+    margin-bottom: 25px;
+    box-shadow: 0 4px 12px rgba(111, 78, 55, 0.06);
+}
+
+.add-title {
+    font-size: 18px;
+    font-weight: bold;
+    color: #70513B;
+    margin-bottom: 6px;
+}
+
+.add-description {
+    font-size: 12px;
+    color: #A18A73;
+    margin-bottom: 18px;
+}
+
+.input-area {
+    margin-bottom: 18px;
+}
+
+#taskInput {
+    width: 100%;
+    padding: 13px;
+    border: 1px solid #DDC8B0;
+    border-radius: 10px;
+    background: #FFFCF7;
+    font-size: 14px;
+    color: #594638;
+}
+
+.datetime-title {
+    font-size: 13px;
+    color: #80664F;
+    font-weight: bold;
+    margin-bottom: 10px;
+}
+
+.add-datetime {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 18px;
+}
+
+.add-datetime label {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    font-size: 12px;
+    color: #92775E;
+}
+
+.add-datetime input {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #DDC8B0;
+    border-radius: 10px;
+    background: #FFFCF7;
+    color: #594638;
+    font-size: 13px;
+}
+
+/* ===== 入力欄のフォーカス ===== */
+input:focus {
+    outline: none;
+    border-color: #B78A62;
+    box-shadow: 0 0 0 3px rgba(183, 138, 98, 0.15);
+}
+
+/* ===== ボタン共通 ===== */
+button {
+    cursor: pointer;
+    background: linear-gradient(135deg, #C49A72, #A77B55);
+    color: white;
+    border: none;
+    border-radius: 12px;
+    padding: 11px 15px;
+    font-size: 13px;
+    transition: transform 0.2s, box-shadow 0.2s;
+    box-shadow: 0 4px 10px rgba(111, 78, 55, 0.15);
+}
+
+button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 14px rgba(111, 78, 55, 0.2);
+}
+
+button:active {
+    transform: scale(0.97);
+}
+
+#addButton {
+    width: 100%;
+    padding: 14px;
+    font-size: 15px;
+    font-weight: bold;
+}
+
+/* ===== タスク集計 ===== */
+.summary {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+.summary-card {
+    text-align: center;
+    padding: 13px 5px;
+    background: rgba(246, 235, 219, 0.8);
+    border-radius: 13px;
+}
+
+.summary-label {
+    font-size: 11px;
+    color: #92775E;
+    margin-bottom: 5px;
+}
+
+.summary-number {
+    font-size: 22px;
+    font-weight: bold;
+    color: #70513B;
+}
+
+/* ===== 進捗表示 ===== */
+.progress-area {
+    margin-bottom: 25px;
+}
+
+.progress-info {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    color: #92775E;
+    margin-bottom: 8px;
+}
+
+.progress-bar {
+    width: 100%;
+    height: 10px;
+    background: #E9DCCB;
+    border-radius: 20px;
+    overflow: hidden;
+}
+
+.progress {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #D6B18B, #A77B55);
+    border-radius: 20px;
+    transition: width 0.4s ease;
+}
+
+/* ===== タスク一覧 ===== */
+.list-title {
+    font-size: 18px;
+    color: #70513B;
+    margin-bottom: 15px;
+}
+
+#taskList {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+#taskList li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    background: rgba(255, 255, 255, 0.9);
+    border: 1px solid rgba(220, 200, 176, 0.7);
+    border-radius: 14px;
+
+    padding: 13px;
+    margin-bottom: 12px;
+
+    box-shadow: 0 3px 10px rgba(111, 78, 55, 0.06);
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+#taskList li:hover {
+    box-shadow: 0 6px 14px rgba(111, 78, 55, 0.1);
+}
+
+#taskList li.dragging {
+    opacity: 0.45;
+    transform: scale(0.98);
+}
+
+/* ===== ドラッグハンドル ===== */
+.drag-handle {
+    cursor: grab;
+    color: #B89A7D;
+    font-size: 20px;
+    padding: 3px;
+    user-select: none;
+    touch-action: none;
+}
+
+.drag-handle:active {
+    cursor: grabbing;
+}
+
+/* ===== チェックボックス ===== */
+.task-checkbox {
+    width: 18px;
+    height: 18px;
+    accent-color: #A77B55;
+    cursor: pointer;
+    flex-shrink: 0;
+}
+
+/* ===== タスク内容 ===== */
+.task-content {
+    flex: 1;
+    min-width: 0;
+}
+
+.task-text {
+    font-size: 14px;
+    color: #594638;
+    overflow-wrap: anywhere;
+}
+
+.task-text.completed {
+    text-decoration: line-through;
+    color: #B7A99A;
+}
+
+.deadline-display {
+    font-size: 11px;
+    color: #A18A73;
+    margin-top: 5px;
+}
+
+.deadline-display.overdue {
+    color: #B66B5C;
+    font-weight: bold;
+}
+
+/* ===== 期限編集 ===== */
+.deadline-edit {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-top: 8px;
+}
+
+.deadline-edit input {
+    min-width: 0;
+    width: 42%;
+    padding: 6px;
+    font-size: 11px;
+    border: 1px solid #DDC8B0;
+    border-radius: 7px;
+    background: #FFFCF7;
+    color: #594638;
+}
+
+.save-deadline {
+    padding: 6px 9px;
+    font-size: 10px;
+    border-radius: 7px;
+}
+
+/* ===== 削除ボタン ===== */
+.delete-button {
+    background: #D9A09A;
+    padding: 8px 10px;
+    font-size: 11px;
+    border-radius: 9px;
+    box-shadow: none;
+    flex-shrink: 0;
+}
+
+.delete-button:hover {
+    background: #C98780;
+}
+
+/* ===== 空のときの表示 ===== */
+.empty-message {
+    text-align: center;
+    color: #B19A83;
+    font-size: 13px;
+    padding: 25px 10px;
+}
+
+/* ===== スマホ対応 ===== */
+@media (max-width: 600px) {
+    body {
+        padding: 10px;
+    }
+
+    .container {
+        padding: 18px;
+        border-radius: 18px;
+    }
+
+    h1 {
+        font-size: 24px;
+    }
+
+    .add-area {
+        padding: 15px;
+    }
+}
+
+@media (max-width: 400px) {
+    .add-datetime {
+        grid-template-columns: 1fr;
+    }
+
+    #taskList li {
+        gap: 7px;
+        padding: 10px;
+    }
+
+    .delete-button {
+        padding: 7px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>My ToDo List</h1>
+    <div class="subtitle">毎日のやることを、ひとつずつ。</div>
+
+    <!-- 今日の日付・現在時刻 -->
+    <div class="clock-area">
+        <div id="todayDate"></div>
+        <div id="currentTime"></div>
+    </div>
+
+    <!-- タスク追加 -->
+    <div class="add-area">
+
+        <div class="add-title">＋ 新しいタスク</div>
+
+        <div class="add-description">
+            やることを入力して、必要なら期限も設定できます。
+        </div>
+
+        <div class="input-area">
+            <input
+                type="text"
+                id="taskInput"
+                placeholder="例：数学の課題を終わらせる"
+            >
+        </div>
+
+        <div class="datetime-title">
+            期限を設定する（任意）
+        </div>
+
+        <div class="add-datetime">
+
+            <label>
+                📅 日付
+                <input type="date" id="newTaskDate">
+            </label>
+
+            <label>
+                🕒 時刻
+                <input type="time" id="newTaskTime">
+            </label>
+
+        </div>
+
+        <button id="addButton">＋ タスクを追加</button>
+
+    </div>
+
+    <!-- タスク集計 -->
+    <div class="summary">
+
+        <div class="summary-card">
+            <div class="summary-label">未完了</div>
+            <div class="summary-number" id="remainingCount">0</div>
+        </div>
+
+        <div class="summary-card">
+            <div class="summary-label">完了</div>
+            <div class="summary-number" id="completedCount">0</div>
+        </div>
+
+        <div class="summary-card">
+            <div class="summary-label">全体</div>
+            <div class="summary-number" id="totalCount">0</div>
+        </div>
+
+    </div>
+
+    <!-- 進捗バー -->
+    <div class="progress-area">
+
+        <div class="progress-info">
+            <span>今日の進捗</span>
+            <span id="progressPercent">0%</span>
+        </div>
+
+        <div class="progress-bar">
+            <div class="progress" id="progress"></div>
+        </div>
+
+    </div>
+
+    <!-- タスク一覧 -->
+    <div class="list-title">📋 タスク一覧</div>
+
+    <ul id="taskList"></ul>
+
+</div>
+
+<script>
+
+/* ===== データ ===== */
+
+let tasks = [];
+
+try {
+    const savedTasks = localStorage.getItem("myTasks");
+
+    if (savedTasks) {
+        const parsedTasks = JSON.parse(savedTasks);
+
+        if (Array.isArray(parsedTasks)) {
+            tasks = parsedTasks;
+        }
+    }
+
+} catch (error) {
+    tasks = [];
+}
+
+
+/* ===== データ保存 ===== */
+
+function saveTasks() {
+    localStorage.setItem("myTasks", JSON.stringify(tasks));
+}
+
+
+/* ===== 操作音 ===== */
+
+let audioContext;
+
+function playSound(frequency = 600) {
+
+    try {
+
+        if (!audioContext) {
+            audioContext = new (
+                window.AudioContext ||
+                window.webkitAudioContext
+            )();
+        }
+
+        if (audioContext.state === "suspended") {
+            audioContext.resume();
+        }
+
+        const oscillator = audioContext.createOscillator();
+        const gain = audioContext.createGain();
+
+        oscillator.connect(gain);
+        gain.connect(audioContext.destination);
+
+        oscillator.frequency.value = frequency;
+        oscillator.type = "sine";
+
+        gain.gain.setValueAtTime(
+            0.08,
+            audioContext.currentTime
+        );
+
+        gain.gain.exponentialRampToValueAtTime(
+            0.001,
+            audioContext.currentTime + 0.12
+        );
+
+        oscillator.start();
+        oscillator.stop(audioContext.currentTime + 0.12);
+
+    } catch (error) {
+        // 音が再生できない場合もアプリは動作する
+    }
+}
+
+
+/* ===== 日付・時刻表示 ===== */
+
+function updateClock() {
+
+    const now = new Date();
+
+    const weekdays = [
+        "日", "月", "火", "水", "木", "金", "土"
+    ];
+
+    const year = now.getFullYear();
+    const month = now.getMonth() + 1;
+    const day = now.getDate();
+    const weekday = weekdays[now.getDay()];
+
+    document.getElementById("todayDate").textContent =
+        `${year}年${month}月${day}日（${weekday}）`;
+
+    document.getElementById("currentTime").textContent =
+        now.toLocaleTimeString("ja-JP", {
+            hour: "2-digit",
+            minute: "2-digit",
+            second: "2-digit"
+        });
+
+    renderTasks();
+}
+
+updateClock();
+
+setInterval(updateClock, 1000);
+
+
+/* ===== 日付の表示形式 ===== */
+
+function formatDate(date) {
+
+    if (!date) return "";
+
+    const parts = date.split("-");
+
+    const year = Number(parts[0]);
+    const month = Number(parts[1]);
+    const day = Number(parts[2]);
+
+    const weekdays = [
+        "日", "月", "火", "水", "木", "金", "土"
+    ];
+
+    const weekday = new Date(
+        year,
+        month - 1,
+        day
+    ).getDay();
+
+    return `${month}月${day}日（${weekdays[weekday]}）`;
+}
+
+
+/* ===== 期限切れの判定 ===== */
+
+function isOverdue(task) {
+
+    if (!task.date || task.completed) {
+        return false;
+    }
+
+    const now = new Date();
+
+    const deadline = new Date(
+        `${task.date}T${task.time || "23:59"}`
+    );
+
+    return now > deadline;
+}
+
+
+/* ===== タスク追加 ===== */
+
+function addTask() {
+
+    const input = document.getElementById("taskInput");
+    const dateInput = document.getElementById("newTaskDate");
+    const timeInput = document.getElementById("newTaskTime");
+
+    const text = input.value.trim();
+
+    if (text === "") {
+        return;
+    }
+
+    const task = {
+        id: String(Date.now() + Math.random()),
+        text: text,
+        completed: false,
+        date: dateInput.value,
+        time: timeInput.value
+    };
+
+    tasks.push(task);
+
+    input.value = "";
+    dateInput.value = "";
+    timeInput.value = "";
+
+    saveTasks();
+    renderTasks();
+
+    playSound(650);
+
+    input.focus();
+}
+
+
+/* ===== 追加ボタン ===== */
+
+document.getElementById("addButton").addEventListener(
+    "click",
+    addTask
+);
+
+
+/* ===== Enterキーで追加 ===== */
+
+document.getElementById("taskInput").addEventListener(
+    "keydown",
+    function(event) {
+
+        if (event.key === "Enter") {
+            addTask();
+        }
+
+    }
+);
+
+
+/* ===== タスクの描画 ===== */
+
+function renderTasks() {
+
+    const taskList = document.getElementById("taskList");
+
+    taskList.innerHTML = "";
+
+    if (tasks.length === 0) {
+
+        const empty = document.createElement("div");
+
+        empty.className = "empty-message";
+        empty.textContent =
+            "タスクはまだありません。新しいタスクを追加しましょう！";
+
+        taskList.appendChild(empty);
+
+    }
+
+    tasks.forEach(function(task) {
+
+        const li = document.createElement("li");
+
+        li.dataset.taskId = task.id;
+
+        /* ドラッグハンドル */
+
+        const handle = document.createElement("span");
+
+        handle.className = "drag-handle";
+        handle.textContent = "⠿";
+        handle.title = "ドラッグして並べ替え";
+        handle.tabIndex = 0;
+        handle.setAttribute("role", "button");
+        handle.setAttribute("aria-label", "タスクを並べ替え");
+
+        /* チェックボックス */
+
+        const checkbox = document.createElement("input");
+
+        checkbox.type = "checkbox";
+        checkbox.className = "task-checkbox";
+        checkbox.checked = task.completed;
+
+        checkbox.addEventListener("change", function() {
+
+            task.completed = checkbox.checked;
+
+            saveTasks();
+            renderTasks();
+
+            playSound(checkbox.checked ? 750 : 500);
+
+        });
+
+        /* タスク内容 */
+
+        const content = document.createElement("div");
+
+        content.className = "task-content";
+
+        const taskText = document.createElement("div");
+
+        taskText.className = "task-text";
+
+        if (task.completed) {
+            taskText.classList.add("completed");
+        }
+
+        taskText.textContent = task.text;
+
+        content.appendChild(taskText);
+
+        /* 期限表示 */
+
+        if (task.date || task.time) {
+
+            const deadline = document.createElement("div");
+
+            deadline.className = "deadline-display";
+
+            let deadlineText = "";
+
+            if (task.date) {
+                deadlineText += formatDate(task.date);
+            }
+
+            if (task.time) {
+
+                if (deadlineText !== "") {
+                    deadlineText += " ";
+                }
+
+                deadlineText += task.time;
+
+            }
+
+            if (isOverdue(task)) {
+
+                deadlineText += " （期限切れ）";
+
+                deadline.classList.add("overdue");
+
+            }
+
+            deadline.textContent = "期限：" + deadlineText;
+
+            content.appendChild(deadline);
+
+        }
+
+        /* 期限編集 */
+
+        const editArea = document.createElement("div");
+
+        editArea.className = "deadline-edit";
+
+        const dateEdit = document.createElement("input");
+
+        dateEdit.type = "date";
+        dateEdit.value = task.date || "";
+        dateEdit.setAttribute("aria-label", "期限の日付");
+
+        const timeEdit = document.createElement("input");
+
+        timeEdit.type = "time";
+        timeEdit.value = task.time || "";
+        timeEdit.setAttribute("aria-label", "期限の時刻");
+
+        const saveButton = document.createElement("button");
+
+        saveButton.className = "save-deadline";
+        saveButton.textContent = "期限を保存";
+
+        saveButton.addEventListener("click", function() {
+
+            task.date = dateEdit.value;
+            task.time = timeEdit.value;
+
+            saveTasks();
+            renderTasks();
+
+            playSound(550);
+
+        });
+
+        editArea.appendChild(dateEdit);
+        editArea.appendChild(timeEdit);
+        editArea.appendChild(saveButton);
+
+        content.appendChild(editArea);
+
+        /* 削除ボタン */
+
+        const deleteButton = document.createElement("button");
+
+        deleteButton.className = "delete-button";
+        deleteButton.textContent = "削除";
+
+        deleteButton.addEventListener("click", function() {
+
+            tasks = tasks.filter(function(item) {
+                return item.id !== task.id;
+            });
+
+            saveTasks();
+            renderTasks();
+
+            playSound(350);
+
+        });
+
+        /* 要素をまとめる */
+
+        li.appendChild(handle);
+        li.appendChild(checkbox);
+        li.appendChild(content);
+        li.appendChild(deleteButton);
+
+        taskList.appendChild(li);
+
+    });
+
+    updateSummary();
+
+}
+
+
+/* ===== 件数・進捗の更新 ===== */
+
+function updateSummary() {
+
+    const total = tasks.length;
+
+    const completed = tasks.filter(function(task) {
+        return task.completed;
+    }).length;
+
+    const remaining = total - completed;
+
+    const percent = total === 0
+        ? 0
+        : Math.round((completed / total) * 100);
+
+    document.getElementById("remainingCount").textContent =
+        remaining;
+
+    document.getElementById("completedCount").textContent =
+        completed;
+
+    document.getElementById("totalCount").textContent =
+        total;
+
+    document.getElementById("progressPercent").textContent =
+        percent + "%";
+
+    document.getElementById("progress").style.width =
+        percent + "%";
+
+}
+
+
+/* ===== ドラッグ・指での並べ替え ===== */
+
+let draggedItem = null;
+let activePointerId = null;
+
+document.addEventListener("pointerdown", function(event) {
+
+    const handle = event.target.closest(".drag-handle");
+
+    if (!handle) return;
+
+    const li = handle.closest("li");
+
+    if (!li) return;
+
+    draggedItem = li;
+    activePointerId = event.pointerId;
+
+    li.classList.add("dragging");
+
+    handle.setPointerCapture(event.pointerId);
+
+});
+
+
+document.addEventListener("pointermove", function(event) {
+
+    if (!draggedItem) return;
+
+    if (event.pointerId !== activePointerId) return;
+
+    event.preventDefault();
+
+    const target = document.elementFromPoint(
+        event.clientX,
+        event.clientY
+    );
+
+    if (!target) return;
+
+    const targetItem = target.closest("#taskList li");
+
+    if (!targetItem || targetItem === draggedItem) {
+        return;
+    }
+
+    const rect = targetItem.getBoundingClientRect();
+
+    const middle = rect.top + rect.height / 2;
+
+    if (event.clientY < middle) {
+
+        targetItem.parentNode.insertBefore(
+            draggedItem,
+            targetItem
+        );
+
+    } else {
+
+        targetItem.parentNode.insertBefore(
+            draggedItem,
+            targetItem.nextSibling
+        );
+
+    }
+
+}, { passive: false });
+
+
+function finishDragging(event) {
+
+    if (!draggedItem) return;
+
+    if (
+        event &&
+        activePointerId !== null &&
+        event.pointerId !== activePointerId
+    ) {
+        return;
+    }
+
+    draggedItem.classList.remove("dragging");
+
+    /* 画面上の順番を保存 */
+
+    const items = document.querySelectorAll(
+        "#taskList li[data-task-id]"
+    );
+
+    const newOrder = [];
+
+    items.forEach(function(item) {
+
+        const id = item.dataset.taskId;
+
+        const task = tasks.find(function(task) {
+            return task.id === id;
+        });
+
+        if (task) {
+            newOrder.push(task);
+        }
+
+    });
+
+    if (newOrder.length === tasks.length) {
+        tasks = newOrder;
+    }
+
+    saveTasks();
+
+    draggedItem = null;
+    activePointerId = null;
+
+    renderTasks();
+
+}
+
+
+document.addEventListener("pointerup", finishDragging);
+
+document.addEventListener("pointercancel", finishDragging);
+
+
+/* ===== キーボードでの並べ替え ===== */
+
+document.addEventListener("keydown", function(event) {
+
+    const handle = event.target.closest(".drag-handle");
+
+    if (!handle) return;
+
+    if (
+        event.key !== "ArrowUp" &&
+        event.key !== "ArrowDown"
+    ) {
+        return;
+    }
+
+    event.preventDefault();
+
+    const li = handle.closest("li");
+
+    const index = tasks.findIndex(function(task) {
+        return task.id === li.dataset.taskId;
+    });
+
+    if (index === -1) return;
+
+    let newIndex = index;
+
+    if (event.key === "ArrowUp" && index > 0) {
+        newIndex = index - 1;
+    }
+
+    if (
+        event.key === "ArrowDown" &&
+        index < tasks.length - 1
+    ) {
+        newIndex = index + 1;
+    }
+
+    if (newIndex === index) return;
+
+    const temp = tasks[index];
+
+    tasks[index] = tasks[newIndex];
+    tasks[newIndex] = temp;
+
+    saveTasks();
+    renderTasks();
+
+    const newHandle = document.querySelector(
+        `[data-task-id="${CSS.escape(tasks[newIndex].id)}"] .drag-handle`
+    );
+
+    if (newHandle) {
+        newHandle.focus();
+    }
+
+    playSound(500);
+
+});
+
+
+/* ===== 最初の表示 ===== */
+
+renderTasks();
+
+</script>
+
+</body>
+</html>
